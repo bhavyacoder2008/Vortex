@@ -10,6 +10,11 @@ import upload from "../middlewares/multer.js";
 import imagekit from "../config/imagekit.js";
 import sendOtp from "../utils/sendOtp.js";
 import {body} from "express-validator"
+import sendOtpForupdate from "../utils/sendOtpForPassupdate.js";
+
+const findByEmail = async (email) => {
+    return await User.findOne({email})
+}
 
 const router = express.Router();
 
@@ -30,6 +35,7 @@ router.post("/signup" , signupValidation , validate, async (req, res) => {
     });
 
     console.log("User created, OTP generated:", otp, "sending to", email);
+
 
     await sendOtp(email,otp);
     res.json({
@@ -69,7 +75,7 @@ router.post("/createGuest" , async (req,res) => {
 router.post("/otpVerification" , async (req,res) => {
     const {email , otp} = req.body;
 
-    const user = await User.findOne({email});
+    const user = await findByEmail(email);
     if(!user){
         return res.json({message : "User not found"})
     }
@@ -101,7 +107,7 @@ router.post("/otpVerification" , async (req,res) => {
 
 router.post("/login" , loginValidation , validate , async (req,res) => {
     const { email , password} = req.body;
-    const user = await User.findOne({email});
+    const user = await findByEmail(email);
 
     if(!user){
         return res.status(400).json({
@@ -158,16 +164,6 @@ router.get("/profile/:id" ,authmiddleware, async (req,res) => {
         isGuest : req.isGuest
     })
 })
-//no need of the below route now because we are sending the user id in the response of /profile route and we can use that id to fetch the user info in the frontend
-
-
-// app.get("/fetchdata/:id" , async (req,res) => {
-//     const id = req.params.id;
-//     const user = await User.findOne({_id : id});
-//     res.json({
-//         username : user.username
-//     })
-// })
 
 router.post("/addbio" , authmiddleware , async (req,res) => {
     const {bio} = req.body;
@@ -385,11 +381,34 @@ router.post("/forgotPass" , async(req,res) => {
             sendOTP: false
         })
     }else{
+        const otp = Math.floor(Math.random() *1000 + 9000);
+        sendOtpForupdate(email , otp);
         return res.status(200).json({
             message: "Valid User",
             sendOTP: true
         })
     }
 
+})
+
+router.post("/verifyUserForPassword" , async (req,res) => {
+    const {otp , email} = req.body; //email I will store in localeStorage
+    
+
+})
+
+router.patch("/updatePass" , async (req,res) => {
+    const {password , username} = req.body; //I will store username is localestorage
+    const hashedPass = await bcrypt.hash(password , 8);
+    try{
+        const user = User.findOneAndUpdate({username} , {password: hashedPass})
+        await user.save();
+        res.status(201).json({
+            message: "Password successfully updated",
+        })
+    }catch(err){
+        console.log(err)
+    }
+    
 })
 export default router;
