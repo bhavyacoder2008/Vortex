@@ -11,7 +11,7 @@ const NavBar = () => {
   const logOut = async () => {
     try {
       const res = await axios.post(
-        `${import.meta.env.VITE_API_URL}/users/logout`,
+        `http://localhost:3000/users/logout`,
         {},
         { withCredentials: true },
       );
@@ -23,7 +23,7 @@ const NavBar = () => {
 
   useEffect(() => {
     const getLoggedinUser = async () => {
-      try{const res = await axios.get(`${import.meta.env.VITE_API_URL}/users/feed`, {
+      try{const res = await axios.get(`http://localhost:3000/users/feed`, {
         withCredentials: true,
       });
       console.log(res.data.loggedInuser);

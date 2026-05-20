@@ -8,7 +8,7 @@ const AddBio = () => {
 
   const handleclick = async () => {
     try{const res = await axios.post(
-      `${import.meta.env.VITE_API_URL}/users/addbio`,
+      `http://localhost:3000/users/addbio`,
       { bio: bio },
       { withCredentials: true }
     );

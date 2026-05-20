@@ -16,7 +16,7 @@ const Signup = () => {
     e.preventDefault();
     try {
       setSigning(true);
-      const res = await axios.post(`${import.meta.env.VITE_API_URL}/users/signup`, {
+      const res = await axios.post(`http://localhost:3000/users/signup`, {
         username: username,
         email: email,
         password: password,
@@ -45,7 +45,7 @@ const Signup = () => {
   const createGuest = async () => {
     setContinuing(true)
     try{
-      const res = await axios.post(`${import.meta.env.VITE_API_URL}/users/createGuest`, {} , {withCredentials : true});
+      const res = await axios.post(`http://localhost:3000/users/createGuest`, {} , {withCredentials : true});
       console.log(res.data)
       navigate(`/users/profile/69b8672a392ea1e15e96be63`)
     }catch(err){
