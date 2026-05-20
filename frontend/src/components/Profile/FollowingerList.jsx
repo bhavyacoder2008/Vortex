@@ -9,21 +9,21 @@ const FollowingerList = ({ show, setShow, followersList,name }) => {
     <div>
       {show && (
         <div
-          className="fixed inset-0 z-70 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4"
+          className="fixed inset-0 z-70 flex items-center justify-center backdrop-blur-md p-4"
           onClick={() => setShow(false)}
         >
           <div
-            className="w-full max-w-sm bg-slate-900 border border-white/10 rounded-3xl shadow-2xl shadow-indigo-500/10 overflow-hidden animate-popup"
+            className="w-full max-w-sm shadow-[0_20px_50px_rgba(0,3,0,0.5),inset_0_2px_4px_rgba(255,255,255,0.08),inset_0_-4px_8px_rgba(0,0,0,0.4)] overflow-hidden animate-popup"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-              <h3 className="text-lg font-extrabold text-white tracking-tight">
+            <div className="flex items-center justify-between px-6 py-5 border-b bg-linear-to-r from-[#00d2e5] via-[#1fff06] to-[#adfc12] transition-colors duration-500 border-white/10">
+              <h3 className="text-xl md:text-4xl font-medium text-[#271a50] tracking-tight">
                 {name}
               </h3>
               <button
                 onClick={() => setShow(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all duration-200"
+                className="w-8 h-8 flex items-center justify-center rounded-4xl bg-[#111] hover:bg-red-500 text-slate-400 hover:text-black hover:cursor-pointer transition-all duration-200"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
