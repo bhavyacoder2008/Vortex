@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import NavBar from "./NavBar";
+import FollowingerList from "../components/Profile/FollowingerList";
 
 const Profile = () => {
   const { id } = useParams();
@@ -32,13 +33,14 @@ const Profile = () => {
   const [displayImageId, setDisplayImageId] = useState("");
   const [numOfLikes, setNumOfLikes] = useState(0);
   const [loggedInUserId, setLoggedInUserId] = useState("");
-  const [isThisPostLikedByLoggedInUser, setIsThisPostLikedByLoggedInUser] = useState(false);
+  const [isThisPostLikedByLoggedInUser, setIsThisPostLikedByLoggedInUser] =
+    useState(false);
   const [comment, setComment] = useState("");
   const [displayComments, setDisplayComments] = useState([]);
   const [loggedInuserdetails, setLoggedInUserDetails] = useState({});
-  const [posting , setPosting] = useState(false)
-  const [isGuest,setIsguest] = useState(false)
-  const [loading , setLoading] = useState(true)
+  const [posting, setPosting] = useState(false);
+  const [isGuest, setIsguest] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   function formatInstaTime(val) {
     const past = new Date(val);
@@ -71,7 +73,7 @@ const Profile = () => {
       return;
     }
     try {
-      setPosting(true)
+      setPosting(true);
       const res = await axios.post(
         `http://localhost:3000/post/createPost`,
         formdata,
@@ -100,8 +102,8 @@ const Profile = () => {
       setFollowing(res.data.user.following.length);
       setTotalPosts(res.data.user.posts.length);
       setLoggedInUserId(res.data.loggedIn);
-      setIsguest(res.data.isGuest)
-      setLoading(false)
+      setIsguest(res.data.isGuest);
+      setLoading(false);
     };
 
     const getPosts = async () => {
@@ -116,9 +118,12 @@ const Profile = () => {
     };
 
     const getLoggedInuserDetails = async () => {
-      const res = await axios.get(`http://localhost:3000/users/loggedInuserDetails`, { withCredentials: true });
-      setLoggedInUserDetails(res.data)
-    }
+      const res = await axios.get(
+        `http://localhost:3000/users/loggedInuserDetails`,
+        { withCredentials: true },
+      );
+      setLoggedInUserDetails(res.data);
+    };
 
     getUser();
     getPosts();
@@ -161,48 +166,53 @@ const Profile = () => {
           { withCredentials: true },
         );
         setNumOfLikes(numOfLikes + 1);
-        console.log(res)
-      }
-      else {
-        const res = await axios.post(`http://localhost:3000/post/unlike/${displayImageId}`, {}, { withCredentials: true });
+        console.log(res);
+      } else {
+        const res = await axios.post(
+          `http://localhost:3000/post/unlike/${displayImageId}`,
+          {},
+          { withCredentials: true },
+        );
         setNumOfLikes(numOfLikes - 1);
-
       }
     } catch (err) {
       console.log(err);
     }
-    setIsThisPostLikedByLoggedInUser(!isThisPostLikedByLoggedInUser)
+    setIsThisPostLikedByLoggedInUser(!isThisPostLikedByLoggedInUser);
   };
 
   const handleComment = async () => {
     if (!comment.trim()) {
       return;
     }
-    const res = await axios.post(`http://localhost:3000/post/comment/${displayImageId}`, {
-      text: comment
-    },
+    const res = await axios.post(
+      `http://localhost:3000/post/comment/${displayImageId}`,
       {
-        withCredentials: true
-      })
-    console.log(res.data)
-    setDisplayComments([...displayComments, { owner: loggedInuserdetails, text: comment, timestamps: Date.now() }])
-    setComment("")
-  }
+        text: comment,
+      },
+      {
+        withCredentials: true,
+      },
+    );
+    console.log(res.data);
+    setDisplayComments([
+      ...displayComments,
+      { owner: loggedInuserdetails, text: comment, timestamps: Date.now() },
+    ]);
+    setComment("");
+  };
 
   return (
     <>
-    
       <div className="min-h-screen w-full bg-slate-950 text-slate-50 font-sans selection:bg-indigo-500/30 overflow-x-hidden">
         {/* ── Navbar ── */}
 
         {/* <NavBar /> */}
 
-
-      <NavBar />
+        <NavBar />
 
         {/* ── Main content ── */}
         <div className="max-w-5xl mx-auto px-4 sm:px-8 py-10">
-
           {/* ── Profile top section ── */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-8 sm:gap-12 mb-16 bg-slate-900/40 p-8 rounded-3xl border border-white/5 shadow-2xl shadow-indigo-900/10 relative overflow-hidden">
             {/* Background Accent */}
@@ -228,40 +238,39 @@ const Profile = () => {
                   <h2 className="text-3xl font-extrabold text-white tracking-tight drop-shadow-sm">
                     {username}
                   </h2>
-                  {isGuest ? (<div></div>) : 
-                    (isFollowing ? (
-                      <button
-                        className="px-5 py-2 bg-linear-to-r from-white to-blue-300 hover:from-indigo-400 hover:cursor-pointer hover:to-purple-500 text-[#111] rounded-xl text-sm font-bold tracking-wide transition-all duration-300 shadow-lg shadow-indigo-500/30 active:scale-95"
-                        onClick={async () => {
-                          const res = await axios.post(
-                            `http://localhost:3000/users/unfollow/${id}`,
-                            {},
-                            { withCredentials: true },
-                          );
-                          setFollowers(res.data.updatedFollowers);
-                          setIsFollowing(false);
-                        }}
-                      >
-                        Unfollow
-                      </button>
-                    ) : (
-                      <button
-                        className="px-5 py-2 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:cursor-pointer hover:to-purple-500 text-white rounded-xl text-sm font-bold tracking-wide transition-all duration-300 shadow-lg shadow-indigo-500/30 active:scale-95"
-                        onClick={async () => {
-                          const res = await axios.post(
-                            `http://localhost:3000/users/follow/${id}`,
-                            {},
-                            { withCredentials: true },
-                          );
-                          setFollowers(res.data.updatedFollowers);
-                          setIsFollowing(true);
-                        }}
-                      >
-                        Follow
-                      </button>
-                    ))
-                  }
-
+                  {isGuest ? (
+                    <div></div>
+                  ) : isFollowing ? (
+                    <button
+                      className="px-5 py-2 bg-linear-to-r from-white to-blue-300 hover:from-indigo-400 hover:cursor-pointer hover:to-purple-500 text-[#111] rounded-xl text-sm font-bold tracking-wide transition-all duration-300 shadow-lg shadow-indigo-500/30 active:scale-95"
+                      onClick={async () => {
+                        const res = await axios.post(
+                          `http://localhost:3000/users/unfollow/${id}`,
+                          {},
+                          { withCredentials: true },
+                        );
+                        setFollowers(res.data.updatedFollowers);
+                        setIsFollowing(false);
+                      }}
+                    >
+                      Unfollow
+                    </button>
+                  ) : (
+                    <button
+                      className="px-5 py-2 bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:cursor-pointer hover:to-purple-500 text-white rounded-xl text-sm font-bold tracking-wide transition-all duration-300 shadow-lg shadow-indigo-500/30 active:scale-95"
+                      onClick={async () => {
+                        const res = await axios.post(
+                          `http://localhost:3000/users/follow/${id}`,
+                          {},
+                          { withCredentials: true },
+                        );
+                        setFollowers(res.data.updatedFollowers);
+                        setIsFollowing(true);
+                      }}
+                    >
+                      Follow
+                    </button>
+                  )}
                 </div>
               ) : (
                 <div className="flex flex-wrap items-center gap-3 justify-center sm:justify-start">
@@ -376,8 +385,8 @@ const Profile = () => {
                   setIsThisPostLikedByLoggedInUser(
                     postDetails.data.likes.includes(loggedInUserId),
                   );
-                  setDisplayComments(postDetails.data.comments)
-                  console.log(postDetails.data.comments)
+                  setDisplayComments(postDetails.data.comments);
+                  console.log(postDetails.data.comments);
                   setPostModal(true);
                 }}
               >
@@ -417,19 +426,33 @@ const Profile = () => {
                 className="w-full sm:max-w-4xl sm:max-h-[88vh] h-full sm:h-auto bg-slate-900 sm:border border-white/10 sm:rounded-2xl overflow-hidden flex flex-col sm:flex-row sm:mt-4 relative animate-popup"
                 onClick={(e) => e.stopPropagation()}
               >
-
                 {/* ── MOBILE: Floating header over image ── */}
                 <div className="sm:hidden absolute top-0 left-0 right-0 z-10 flex items-center gap-3 px-4 py-3 bg-gradient-to-b from-black/60 to-transparent">
                   <div className="w-8 h-8 rounded-full bg-indigo-600 p-0.5 shrink-0">
-                    <img src={dp} alt="User" className="w-full h-full rounded-full object-cover ring-2 ring-slate-900" />
+                    <img
+                      src={dp}
+                      alt="User"
+                      className="w-full h-full rounded-full object-cover ring-2 ring-slate-900"
+                    />
                   </div>
-                  <span className="text-sm font-semibold text-white flex-1">{username}</span>
+                  <span className="text-sm font-semibold text-white flex-1">
+                    {username}
+                  </span>
                   <button
                     onClick={() => setPostModal(false)}
                     className="w-8 h-8 flex items-center justify-center rounded-lg bg-black/40 border border-white/10 text-white"
                   >
-                    <svg xmlns="http://www.w3.org/2000/svg" className="h-[13px] w-[13px]" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-[13px] w-[13px]"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
                     </svg>
                   </button>
                 </div>
@@ -437,25 +460,43 @@ const Profile = () => {
                 {/* ── Left: Image ── */}
                 <div className="w-full sm:w-[55%] flex-shrink-0 bg-slate-950 sm:border-b-0 sm:border-r border-white/[0.08]">
                   <div className="w-full aspect-square">
-                    <img src={singleImage} className="w-full h-full object-cover" alt="Post" />
+                    <img
+                      src={singleImage}
+                      className="w-full h-full object-cover"
+                      alt="Post"
+                    />
                   </div>
                 </div>
 
                 {/* ── Right: Info + Interactions ── */}
                 <div className="flex-1 flex flex-col min-h-0 bg-slate-900 overflow-hidden">
-
                   {/* Header — desktop only */}
                   <div className="hidden sm:flex items-center gap-3 px-5 py-4 border-b border-white/[0.08] shrink-0">
                     <div className="w-9 h-9 rounded-full bg-indigo-600 p-0.5 shrink-0">
-                      <img src={dp} alt="User" className="w-full h-full rounded-full object-cover ring-2 ring-slate-900" />
+                      <img
+                        src={dp}
+                        alt="User"
+                        className="w-full h-full rounded-full object-cover ring-2 ring-slate-900"
+                      />
                     </div>
-                    <span className="text-sm font-semibold text-white flex-1 tracking-tight">{username}</span>
+                    <span className="text-sm font-semibold text-white flex-1 tracking-tight">
+                      {username}
+                    </span>
                     <button
                       onClick={() => setPostModal(false)}
                       className="w-8 h-8 flex items-center justify-center rounded-lg bg-white/5 hover:bg-red-500/15 border border-white/10 hover:border-red-500/30 text-slate-400 hover:text-red-400 transition-all duration-200"
                     >
-                      <svg xmlns="http://www.w3.org/2000/svg" className="h-[13px] w-[13px]" viewBox="0 0 20 20" fill="currentColor">
-                        <path fillRule="evenodd" d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z" clipRule="evenodd" />
+                      <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        className="h-[13px] w-[13px]"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                      >
+                        <path
+                          fillRule="evenodd"
+                          d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
+                          clipRule="evenodd"
+                        />
                       </svg>
                     </button>
                   </div>
@@ -465,25 +506,42 @@ const Profile = () => {
                     {displayCaption && (
                       <div className="flex gap-3 items-start">
                         <div className="w-7 h-7 rounded-full bg-indigo-600 p-0.5 shrink-0">
-                          <img src={dp} alt="User" className="w-full h-full rounded-full object-cover ring-1 ring-slate-900" />
+                          <img
+                            src={dp}
+                            alt="User"
+                            className="w-full h-full rounded-full object-cover ring-1 ring-slate-900"
+                          />
                         </div>
                         <div className="pt-0.5">
-                          <span className="text-[13px] font-semibold text-white/85 mr-2">{username}</span>
-                          <span className="text-[13px] text-slate-400">{displayCaption}</span>
+                          <span className="text-[13px] font-semibold text-white/85 mr-2">
+                            {username}
+                          </span>
+                          <span className="text-[13px] text-slate-400">
+                            {displayCaption}
+                          </span>
                         </div>
                       </div>
                     )}
 
                     {displayComments.map((eachComment) => (
-                      <div key={eachComment.timestamps} className="flex items-start gap-2">
+                      <div
+                        key={eachComment.timestamps}
+                        className="flex items-start gap-2"
+                      >
                         <div className="w-7 h-7 rounded-full bg-slate-800 border border-white/10 shrink-0 overflow-hidden">
-                          <img src={eachComment.owner.profilePic} alt="" className="w-full h-full object-cover" />
+                          <img
+                            src={eachComment.owner.profilePic}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
                         </div>
                         <div className="bg-white/[0.04] border border-white/[0.06] rounded-xl rounded-tl-sm px-3 py-2 flex-1 min-w-0">
                           <span className="text-[13px] font-semibold text-white/80 mr-2">
                             {eachComment.owner.username.toUpperCase()}
                           </span>
-                          <span className="text-[13px] text-slate-400 break-words">{eachComment.text}</span>
+                          <span className="text-[13px] text-slate-400 break-words">
+                            {eachComment.text}
+                          </span>
                           <p className="text-[11px] text-slate-600 mt-1 tracking-wide">
                             {formatInstaTime(eachComment.timestamps)} ago
                           </p>
@@ -493,50 +551,98 @@ const Profile = () => {
                   </div>
 
                   {/* Actions */}
-                  {isGuest ? <div></div>: <div className="border-t border-white/[0.08] px-4 py-3 shrink-0 bg-slate-900">
-                    <div className="flex items-center gap-4 mb-2">
-                      {isThisPostLikedByLoggedInUser ? (
-                        <button className="group cursor-pointer" onClick={handleLike}>
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 text-red-700 fill-red-600 group-hover:scale-110 transition-transform duration-200">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+                  {isGuest ? (
+                    <div></div>
+                  ) : (
+                    <div className="border-t border-white/[0.08] px-4 py-3 shrink-0 bg-slate-900">
+                      <div className="flex items-center gap-4 mb-2">
+                        {isThisPostLikedByLoggedInUser ? (
+                          <button
+                            className="group cursor-pointer"
+                            onClick={handleLike}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth={1.5}
+                              stroke="currentColor"
+                              className="w-6 h-6 text-red-700 fill-red-600 group-hover:scale-110 transition-transform duration-200"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+                              />
+                            </svg>
+                          </button>
+                        ) : (
+                          <button
+                            className="group cursor-pointer text-slate-400 hover:text-pink-500"
+                            onClick={handleLike}
+                          >
+                            <svg
+                              xmlns="http://www.w3.org/2000/svg"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              strokeWidth={1.5}
+                              stroke="currentColor"
+                              className="w-6 h-6 group-hover:scale-110 group-hover:fill-pink-500/20 transition-all duration-200"
+                            >
+                              <path
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z"
+                              />
+                            </svg>
+                          </button>
+                        )}
+                        <button className="text-slate-400 hover:text-indigo-400 transition-all duration-200 group">
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            strokeWidth={1.5}
+                            stroke="currentColor"
+                            className="w-6 h-6 group-hover:scale-110 group-hover:fill-indigo-500/20 transition-all duration-200"
+                          >
+                            <path
+                              strokeLinecap="round"
+                              strokeLinejoin="round"
+                              d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z"
+                            />
                           </svg>
                         </button>
-                      ) : (
-                        <button className="group cursor-pointer text-slate-400 hover:text-pink-500" onClick={handleLike}>
-                          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 group-hover:scale-110 group-hover:fill-pink-500/20 transition-all duration-200">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
-                          </svg>
-                        </button>
-                      )}
-                      <button className="text-slate-400 hover:text-indigo-400 transition-all duration-200 group">
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-6 h-6 group-hover:scale-110 group-hover:fill-indigo-500/20 transition-all duration-200">
-                          <path strokeLinecap="round" strokeLinejoin="round" d="M12 20.25c4.97 0 9-3.694 9-8.25s-4.03-8.25-9-8.25S3 7.444 3 12c0 2.104.859 4.023 2.273 5.48.432.447.74 1.04.586 1.641a4.483 4.483 0 01-.923 1.785A5.969 5.969 0 006 21c1.282 0 2.47-.402 3.445-1.087.81.22 1.668.337 2.555.337z" />
-                        </svg>
-                      </button>
-                    </div>
-
-                    <p className="text-[13px] font-semibold text-white/75 mb-2">{numOfLikes} likes</p>
-
-                    <div className="flex items-center gap-3">
-                      <div className="w-7 h-7 rounded-full bg-slate-800 shrink-0 overflow-hidden ring-1 ring-white/10">
-                        <img src={loggedInuserdetails.profilePic} alt="User" className="w-full h-full object-cover" />
                       </div>
-                      <input
-                        type="text"
-                        placeholder="Add a comment…"
-                        className="flex-1 bg-transparent text-[13px] text-white/75 placeholder:text-slate-600 outline-none border-b border-white/[0.12] focus:border-indigo-500 transition-colors py-1"
-                        value={comment}
-                        onChange={(e) => setComment(e.target.value)}
-                      />
-                      <button
-                        className="text-indigo-400 text-[13px] font-semibold hover:text-indigo-300 transition-colors"
-                        onClick={handleComment}
-                      >
-                        Post
-                      </button>
-                    </div>
-                  </div>}
 
+                      <p className="text-[13px] font-semibold text-white/75 mb-2">
+                        {numOfLikes} likes
+                      </p>
+
+                      <div className="flex items-center gap-3">
+                        <div className="w-7 h-7 rounded-full bg-slate-800 shrink-0 overflow-hidden ring-1 ring-white/10">
+                          <img
+                            src={loggedInuserdetails.profilePic}
+                            alt="User"
+                            className="w-full h-full object-cover"
+                          />
+                        </div>
+                        <input
+                          type="text"
+                          placeholder="Add a comment…"
+                          className="flex-1 bg-transparent text-[13px] text-white/75 placeholder:text-slate-600 outline-none border-b border-white/[0.12] focus:border-indigo-500 transition-colors py-1"
+                          value={comment}
+                          onChange={(e) => setComment(e.target.value)}
+                        />
+                        <button
+                          className="text-indigo-400 text-[13px] font-semibold hover:text-indigo-300 transition-colors"
+                          onClick={handleComment}
+                        >
+                          Post
+                        </button>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -720,197 +826,49 @@ const Profile = () => {
                 >
                   Cancel
                 </button>
-                {posting ? <div className = "flex-1 py-3.5 rounded-xl bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-sm font-bold transition-all duration-300 shadow-xl shadow-indigo-500/20 active:scale-95 flex justify-center items-center gap-2 cursor-progress">Posting</div> : (<button
-                  type="button"
-                  className="flex-1 py-3.5 rounded-xl bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-sm font-bold transition-all duration-300 shadow-xl shadow-indigo-500/20 active:scale-95 flex justify-center items-center gap-2"
-                  onClick={handleClick}
-                >
-                  Post Now
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-4 w-4"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
+                {posting ? (
+                  <div className="flex-1 py-3.5 rounded-xl bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-sm font-bold transition-all duration-300 shadow-xl shadow-indigo-500/20 active:scale-95 flex justify-center items-center gap-2 cursor-progress">
+                    Posting
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="flex-1 py-3.5 rounded-xl bg-linear-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white text-sm font-bold transition-all duration-300 shadow-xl shadow-indigo-500/20 active:scale-95 flex justify-center items-center gap-2"
+                    onClick={handleClick}
                   >
-                    <path
-                      fillRule="evenodd"
-                      d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </button>)}
+                    Post Now
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      className="h-4 w-4"
+                      viewBox="0 0 20 20"
+                      fill="currentColor"
+                    >
+                      <path
+                        fillRule="evenodd"
+                        d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  </button>
+                )}
               </div>
             </div>
           </div>
         </div>
       )}
-      {showFollowersModal && (
-        <div
-          className="fixed inset-0 z-70 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-popup"
-          onClick={() => setShowFollowersModal(false)}
-        >
-          <div
-            className="w-full max-w-sm bg-slate-900 border border-white/10 rounded-3xl shadow-2xl shadow-indigo-500/10 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-              <h3 className="text-lg font-extrabold text-white tracking-tight">
-                Followers
-              </h3>
-              <button
-                onClick={() => setShowFollowersModal(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all duration-200"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            </div>
-            {/* List */}
-            <div className="overflow-y-auto max-h-96 divide-y divide-white/5 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-              {followersList.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-10 w-10 mb-3 opacity-40"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                  <p className="text-sm font-semibold">No followers yet</p>
-                </div>
-              ) : (
-                followersList.map((user) => (
-                  <div
-                    key={user._id}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-white/5 transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigate(`/users/profile/${user._id}`);
-                      setShowFollowersModal(false);
-                    }}
-                  >
-                    <div className="w-11 h-11 rounded-full overflow-hidden bg-slate-800 ring-2 ring-white/10 shrink-0">
-                      <img
-                        src={user.profilePic}
-                        alt={user.username}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-white truncate">
-                        {user.username}
-                      </p>
-                      {/* {user.bio && <p className="text-xs text-slate-400 truncate font-medium mt-0.5">{user.bio}</p>} */}
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <FollowingerList
+        show={showFollowersModal}
+        setShow={setShowFollowersModal}
+        followersList={followersList}
+        name={"Followers"}
+      />
 
-      {/* ── NEW: Following Modal ── */}
-      {showFollowingModal && (
-        <div
-          className="fixed inset-0 z-70 flex items-center justify-center bg-slate-950/80 backdrop-blur-md p-4 animate-popup"
-          onClick={() => setShowFollowingModal(false)}
-        >
-          <div
-            className="w-full max-w-sm bg-slate-900 border border-white/10 rounded-3xl shadow-2xl shadow-indigo-500/10 overflow-hidden"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-white/10">
-              <h3 className="text-lg font-extrabold text-white tracking-tight">
-                Following
-              </h3>
-              <button
-                onClick={() => setShowFollowingModal(false)}
-                className="w-8 h-8 flex items-center justify-center rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-all duration-200"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="h-4 w-4"
-                  viewBox="0 0 20 20"
-                  fill="currentColor"
-                >
-                  <path
-                    fillRule="evenodd"
-                    d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                    clipRule="evenodd"
-                  />
-                </svg>
-              </button>
-            </div>
-            {/* List */}
-            <div className="overflow-y-auto max-h-96 divide-y divide-white/5 scrollbar-thin scrollbar-thumb-slate-700 scrollbar-track-transparent">
-              {followingList.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-12 text-slate-500">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-10 w-10 mb-3 opacity-40"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={1.5}
-                      d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                  </svg>
-                  <p className="text-sm font-semibold">
-                    Not following anyone yet
-                  </p>
-                </div>
-              ) : (
-                followingList.map((user) => (
-                  <div
-                    key={user._id}
-                    className="flex items-center gap-4 px-6 py-4 hover:bg-white/5 transition-colors cursor-pointer"
-                    onClick={() => {
-                      navigate(`/users/profile/${user._id}`);
-                      setShowFollowingModal(false);
-                    }}
-                  >
-                    <div className="w-11 h-11 rounded-full overflow-hidden bg-slate-800 ring-2 ring-white/10 shrink-0">
-                      <img
-                        src={user.profilePic}
-                        alt={user.username}
-                        className="w-full h-full object-cover"
-                      />
-                    </div>
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-white truncate">
-                        {user.username}
-                      </p>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
-      )}
+      <FollowingerList
+        show={showFollowingModal}
+        setShow={setShowFollowingModal}
+        followersList={followingList}
+        name={"Followings"}
+      />
     </>
   );
 };
